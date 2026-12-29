@@ -35,9 +35,14 @@ public enum Protection {
         return nil
     }
 
+    /// Whether a hot CPU ends or refuses staying awake. An unreadable lid counts as closed.
+    public static func cpuHeatStops(lidClosed: Bool?, settings: Settings) -> Bool {
+        !settings.ignoreCPUHeatWhileLidOpen || lidClosed != false
+    }
+
     /// Why turning on must be refused right now, if at all.
-    public static func startRefusal(cpu: Double?, battery: Double?, power: PowerState, settings: Settings) -> StopReason? {
-        if let cpu, cpu >= settings.cpuLimit { return .cpuHot }
+    public static func startRefusal(cpu: Double?, battery: Double?, power: PowerState, lidClosed: Bool?, settings: Settings) -> StopReason? {
+        if let cpu, cpu >= settings.cpuLimit, cpuHeatStops(lidClosed: lidClosed, settings: settings) { return .cpuHot }
         if let battery, battery >= settings.batteryLimit { return .batteryHot }
         if !power.onAC, let percent = power.batteryPercent, percent < settings.batteryFloor { return .batteryLow }
         return nil

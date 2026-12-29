@@ -57,6 +57,8 @@ final class Controller: ObservableObject {
     let sensorQueue = DispatchQueue(label: "\(Identity.appBundleID).sensors")
     var cpuGuard = HeatGuard()
     var batteryGuard = HeatGuard()
+    /// Whether CPU heat could stop staying awake at the previous tick.
+    var cpuHeatStoppedLastTick = true
     var previousPower: PowerState?
     var lastTick: Date?
     var lastRefresh: Date?
@@ -97,7 +99,8 @@ final class Controller: ObservableObject {
 
     func start(endsAt requested: Date?) async -> StartResult {
         await refresh()
-        if let refusal = Protection.startRefusal(cpu: temperatures?.cpu, battery: temperatures?.battery, power: power, settings: settings) {
+        if let refusal = Protection.startRefusal(cpu: temperatures?.cpu, battery: temperatures?.battery, power: power,
+                                                   lidClosed: lidClosed, settings: settings) {
             notice = L.t("켤 수 없음: ", "Cannot turn on: ") + L.reason(refusal)
             note("start refused: \(refusal.rawValue)")
             return .refused(refusal)

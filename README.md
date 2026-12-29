@@ -42,6 +42,8 @@ While keeping the Mac awake, ondo reads temperatures every 2 seconds.
 2. **Stop**: after 60 more seconds above the limit it stops keeping the Mac awake. With the lid closed the Mac sleeps right away; with the lid open you get an alert.
 3. The warning clears once the reading falls 3°C under the limit. Between the limit and that point the count pauses, so a reading at the edge does not warn again and again.
 
+With the lid open, a hot CPU only warns: the Mac stays awake, and can be turned on while hot. Closing the lid starts the count again from zero. The battery limit applies with the lid open or closed. Turn off "Ignore CPU Heat, Lid Open" in the menu to stop on CPU heat either way.
+
 With "Wake the Mac and resume once cooled" turned on, ondo wakes the Mac a set time (30 minutes by default) after an overheat stop. If both temperatures are 10°C under their limits it resumes; otherwise the Mac sleeps again. It checks up to three times.
 
 On a Mac whose sensors cannot be read, the menu says so and everything else keeps working.
@@ -50,7 +52,7 @@ On a Mac whose sensors cannot be read, the menu says so and everything else keep
 
 - Unplugging the charger while awake stops it (can be turned off in Settings).
 - On battery, falling below the floor (20% by default) stops it.
-- Turning on is refused while the Mac is too hot or the battery is low.
+- Turning on is refused while the Mac is too hot (CPU heat counts only with the lid closed, by default) or the battery is low.
 
 ## How it works
 

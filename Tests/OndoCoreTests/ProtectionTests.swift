@@ -24,11 +24,24 @@ final class ProtectionTests: XCTestCase {
     }
 
     func testStartIsRefusedWhileHotOrLow() {
-        XCTAssertEqual(Protection.startRefusal(cpu: 85, battery: 30, power: charger, settings: settings), .cpuHot)
-        XCTAssertEqual(Protection.startRefusal(cpu: 60, battery: 45, power: charger, settings: settings), .batteryHot)
-        XCTAssertEqual(Protection.startRefusal(cpu: 60, battery: 30, power: PowerState(onAC: false, batteryPercent: 10), settings: settings), .batteryLow)
-        XCTAssertNil(Protection.startRefusal(cpu: 84.9, battery: 44.9, power: charger, settings: settings))
-        XCTAssertNil(Protection.startRefusal(cpu: nil, battery: nil, power: charger, settings: settings), "unreadable sensors do not block")
+        XCTAssertEqual(Protection.startRefusal(cpu: 85, battery: 30, power: charger, lidClosed: true, settings: settings), .cpuHot)
+        XCTAssertEqual(Protection.startRefusal(cpu: 60, battery: 45, power: charger, lidClosed: true, settings: settings), .batteryHot)
+        XCTAssertEqual(Protection.startRefusal(cpu: 60, battery: 30, power: PowerState(onAC: false, batteryPercent: 10), lidClosed: true, settings: settings), .batteryLow)
+        XCTAssertNil(Protection.startRefusal(cpu: 84.9, battery: 44.9, power: charger, lidClosed: true, settings: settings))
+        XCTAssertNil(Protection.startRefusal(cpu: nil, battery: nil, power: charger, lidClosed: true, settings: settings), "unreadable sensors do not block")
+    }
+
+    func testCPUHeatIsIgnoredOnlyWhileTheLidIsKnownToBeOpen() {
+        XCTAssertFalse(Protection.cpuHeatStops(lidClosed: false, settings: settings))
+        XCTAssertTrue(Protection.cpuHeatStops(lidClosed: true, settings: settings))
+        XCTAssertTrue(Protection.cpuHeatStops(lidClosed: nil, settings: settings), "unknown lid counts as closed")
+        var off = settings
+        off.ignoreCPUHeatWhileLidOpen = false
+        XCTAssertTrue(Protection.cpuHeatStops(lidClosed: false, settings: off))
+
+        XCTAssertNil(Protection.startRefusal(cpu: 95, battery: 30, power: charger, lidClosed: false, settings: settings))
+        XCTAssertEqual(Protection.startRefusal(cpu: 95, battery: 45, power: charger, lidClosed: false, settings: settings), .batteryHot)
+        XCTAssertEqual(Protection.startRefusal(cpu: 95, battery: 30, power: charger, lidClosed: false, settings: off), .cpuHot)
     }
 
     func testResumeNeedsBothTemperaturesWellBelowTheirLimits() {
@@ -71,5 +84,6 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(s.batteryLimit, 45)
         XCTAssertEqual(s.sustainSeconds, 60)
         XCTAssertTrue(s.stopOnUnplug)
+        XCTAssertTrue(s.ignoreCPUHeatWhileLidOpen)
     }
 }

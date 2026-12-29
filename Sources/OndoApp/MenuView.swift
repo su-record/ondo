@@ -33,6 +33,7 @@ struct MenuView: View {
             .frame(height: DS.endSlotHeight, alignment: .top)
             TemperatureCard(controller: controller)
             VStack(spacing: DS.Space.sm) {
+                lidOpenHeatRow
                 WakeRow(controller: controller)
                 Rectangle().fill(DS.Palette.border).frame(height: 1).padding(.horizontal, -DS.Space.lg)
                 VStack(spacing: 0) {
@@ -53,6 +54,16 @@ struct MenuView: View {
         }
         .onAppear { controller.menuOpen = true }
         .onDisappear { controller.menuOpen = false }
+    }
+
+    private var lidOpenHeatRow: some View {
+        let title = L.t("열려 있으면 CPU 과열에도 유지", "Ignore CPU Heat, Lid Open")
+        return ListRow(title, trailing: {
+            Toggle(title, isOn: $controller.settings.ignoreCPUHeatWhileLidOpen)
+                .toggleStyle(.switch).controlSize(.small).tint(DS.Palette.accent).labelsHidden()
+        })
+        .help(L.t("뚜껑이 열려 있으면 CPU가 뜨거워도 경고만 합니다. 배터리 기준은 그대로 적용됩니다.",
+                  "With the lid open, a hot CPU only warns. The battery limit still applies."))
     }
 
     private func shortcut(_ text: String) -> some View {

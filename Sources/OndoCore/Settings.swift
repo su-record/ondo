@@ -13,6 +13,8 @@ public struct Settings: Codable, Equatable, Sendable {
     public var cpuLimit = 85.0
     public var batteryLimit = 45.0
     public var sustainSeconds = 60
+    /// With the lid open, a hot CPU only warns. The battery limit applies either way.
+    public var ignoreCPUHeatWhileLidOpen = true
     /// Percent. Below this on battery power ondo stops staying awake.
     public var batteryFloor = 20
     public var stopOnUnplug = true
@@ -41,6 +43,7 @@ public struct Settings: Codable, Equatable, Sendable {
         cpuLimit = try c.decodeIfPresent(Double.self, forKey: .cpuLimit) ?? d.cpuLimit
         batteryLimit = try c.decodeIfPresent(Double.self, forKey: .batteryLimit) ?? d.batteryLimit
         sustainSeconds = try c.decodeIfPresent(Int.self, forKey: .sustainSeconds) ?? d.sustainSeconds
+        ignoreCPUHeatWhileLidOpen = try c.decodeIfPresent(Bool.self, forKey: .ignoreCPUHeatWhileLidOpen) ?? d.ignoreCPUHeatWhileLidOpen
         batteryFloor = try c.decodeIfPresent(Int.self, forKey: .batteryFloor) ?? d.batteryFloor
         stopOnUnplug = try c.decodeIfPresent(Bool.self, forKey: .stopOnUnplug) ?? d.stopOnUnplug
         defaultEnd = try c.decodeIfPresent(EndTime.self, forKey: .defaultEnd) ?? d.defaultEnd

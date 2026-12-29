@@ -4,13 +4,16 @@
 #
 #   scripts/build-app.sh                      universal (arm64 + x86_64)
 #   ARCHS=arm64 scripts/build-app.sh          this Mac only, faster
+#   APP_NAME=ondo-dev scripts/build-app.sh   development build under another name; same bundle ID,
+#                                             so it replaces ondo.app instead of running beside it
 #   SIGN_IDENTITY="Developer ID Application: …" picks a certificate; default is the first one found
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
 OUT="${OUT:-$ROOT/dist}"
-APP="$OUT/ondo.app"
+APP_NAME="${APP_NAME:-ondo}"
+APP="$OUT/$APP_NAME.app"
 read -r -a ARCH_LIST <<< "${ARCHS:-arm64 x86_64}"
 ARCH_FLAGS=()
 for arch in "${ARCH_LIST[@]}"; do ARCH_FLAGS+=(--arch "$arch"); done
@@ -28,6 +31,8 @@ cp "$BIN/OndoHelper" "$APP/Contents/MacOS/ondo-helper"
 # The CLI shares the name "ondo" with the app executable, so it lives in Helpers.
 cp "$BIN/ondo" "$APP/Contents/Helpers/ondo"
 sed "s/__VERSION__/$VERSION/g" "$ROOT/Resources/Info.plist" > "$APP/Contents/Info.plist"
+plutil -replace CFBundleName -string "$APP_NAME" "$APP/Contents/Info.plist"
+plutil -replace CFBundleDisplayName -string "$APP_NAME" "$APP/Contents/Info.plist"
 cp "$ROOT/Resources/dev.torylabs.ondo.helper.plist" "$APP/Contents/Library/LaunchDaemons/"
 if [ -f "$ROOT/Resources/AppIcon.icns" ]; then
   cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/"
