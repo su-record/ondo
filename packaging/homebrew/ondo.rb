@@ -2,8 +2,8 @@
 # The same file can go to homebrew/cask once the repository meets Homebrew's notability rules.
 # After `scripts/make-dmg.sh`, set version and sha256 from its output and upload the DMG to the GitHub release.
 cask "ondo" do
-  version "0.1.0"
-  sha256 "2001d8bf77ed0172221c8b19bf9f04dc45e2d228945d0f24da3a01155461fcc8"
+  version "0.1.1"
+  sha256 "f2487531243250608ff33d9d04d92633e2b710522e0aec1a6d05a6265e0ecf07"
 
   url "https://github.com/su-record/ondo/releases/download/v#{version}/ondo-#{version}.dmg"
   name "ondo"
